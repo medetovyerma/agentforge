@@ -1,0 +1,108 @@
+{
+    "incident_id": "Water disaster-Vietnam-2025",
+    "classified_messages": [
+        {
+            "original_text": "Relentless rain has lashed south-central Vietnam since late October, leading to widespread flooding and landslides. As of November 23, the death toll has risen to 90, with 12 more people missing. Tens of thousands of homes were flooded, and nearly 80,000 hectares of crops were damaged. Water levels in some rivers surpassed record highs from 1993. The economic cost is estimated at approximately $341 million.",
+            "source": "The Guardian",
+            "severity": "CRITICAL",
+            "severity_reasoning": "High death toll, widespread flooding, and significant economic impact.",
+            "needs": [],
+            "is_critical": true
+        },
+        {
+            "original_text": "Severe flooding has impacted Central Vietnam, particularly Dak Lak, Gia Lai, Lam Dong, and Khanh Hoa provinces, from November 14. As of November 21, at least 50 fatalities and 10 missing individuals have been reported. Rainfall exceeded 1.7 meters in some areas, surpassing historic flood levels. Thousands of residents are isolated without access to emergency services, power, food, or water.",
+            "source": "U.S. Mission Vietnam",
+            "severity": "CRITICAL",
+            "severity_reasoning": "High fatalities, missing individuals, historic flood levels, and residents isolated without essential services.",
+            "needs": [
+                "emergency services",
+                "power",
+                "food",
+                "water"
+            ],
+            "is_critical": true
+        },
+        {
+            "original_text": "A total of 102 people are dead or missing as of November 24 due to widespread flooding in Central Vietnam from November 16-22. Dak Lak and Khanh Hoa provinces exceeded historical flood peaks. The flooding, described as one of the most significant in decades, resulted in landslides, transport disruptions, agricultural losses, and interruptions to electricity and telecommunications. Initial estimated economic damage is around $522 million.",
+            "source": "ReliefWeb",
+            "severity": "CRITICAL",
+            "severity_reasoning": "High number of deaths and missing, significant flooding event, and substantial economic damage.",
+            "needs": [
+                "electricity",
+                "telecommunications"
+            ],
+            "is_critical": true
+        },
+        {
+            "original_text": "As of November 26, Vietnam has experienced severe storms, floods, and landslides throughout 2025, resulting in 409 deaths or missing persons and 727 injuries. Over 337,000 houses have been damaged or destroyed, and extensive agricultural losses have occurred. Total economic losses are estimated at $3.2 billion. The central region remains at risk of major floods.",
+            "source": "Nation Thailand",
+            "severity": "CRITICAL",
+            "severity_reasoning": "Extremely high number of deaths/missing, injuries, damaged houses and enormous economic losses.",
+            "needs": [
+                "agricultural support"
+            ],
+            "is_critical": true
+        },
+        {
+            "original_text": "Typhoon Kalmaegi (No. 13) caused severe flooding and landslides in the Central Highlands and South-Central Coast of Vietnam as of November 10, with heaviest impacts in Gia Lai, Dak Lak, and Quang Ngai provinces. Six fatalities were reported, and over 61,000 houses were affected, including 2,413 destroyed. Significant agricultural and aquaculture losses were also reported, with estimated economic losses of $305 million.",
+            "source": "ReliefWeb",
+            "severity": "CRITICAL",
+            "severity_reasoning": "Fatalities, large number of affected houses, and significant economic losses.",
+            "needs": [],
+            "is_critical": true
+        },
+        {
+            "original_text": "The rainfall and flooding in Vietnam's south-central region from November 16 to 22 were an extreme event, surpassing historical records and observed in over 50 years. This year, Vietnam has recorded 19 typhoons and tropical depressions, resulting in 409 dead or missing and 727 injuries. Economic losses are estimated at over $3.2 billion.",
+            "source": "CGTN",
+            "severity": "CRITICAL",
+            "severity_reasoning": "Extreme event, surpassing historical records, and high casualties and economic losses.",
+            "needs": [],
+            "is_critical": true
+        },
+        {
+            "original_text": "As of November 23, flooding in Central and Central Highlands regions of Vietnam has resulted in 102 dead or missing, with thousands of homes inundated or destroyed. Dak Lak Province reported the worst losses with 63 deaths and 8 missing. Initial economic losses are estimated at nearly $343 million, with expectations of this figure rising. Heavy rain continues in several areas.",
+            "source": "The Nation Thailand",
+            "severity": "CRITICAL",
+            "severity_reasoning": "High number of deaths and missing, widespread damage to homes, and significant economic losses.",
+            "needs": [],
+            "is_critical": true
+        },
+        {
+            "original_text": "Typhoon Koto (Storm No. 15 in Vietnam) is intensifying and moving across the central South China Sea as of November 27. It poses a moderate risk to central Vietnam with strong winds, high waves, and heavy rainfall. Some areas may experience Level 8 winds with gusts up to Level 10 and rainfall of 150-250 mm. The storm could cause transport disruptions, power interruptions, and telecom outages.",
+            "source": "MitKat Advisory",
+            "severity": "HIGH",
+            "severity_reasoning": "Potential for significant disruptions and damage due to strong winds, waves, and rainfall.",
+            "needs": [
+                "transportation services",
+                "power",
+                "telecommunications"
+            ],
+            "is_critical": false
+        },
+        {
+            "original_text": "As of November 27, Typhoon Koto is expected to continue moving northwest, potentially affecting the maritime area from Gia Lai to Khanh Hoa and posing a continued threat to coastal provinces from Quang Ngai to Dak Lak. Winds are predicted at level 10 with gusts up to level 13.",
+            "source": "Good Morning Hoi An",
+            "severity": "HIGH",
+            "severity_reasoning": "High wind speeds and potential for continued threat.",
+            "needs": [],
+            "is_critical": false
+        }
+    ],
+    "summary_stats": {
+        "total_messages": 9,
+        "critical_count": 7,
+        "severity_distribution": {
+            "CRITICAL": 7,
+            "HIGH": 2
+        },
+        "most_common_needs": [
+            "power",
+            "telecommunications",
+            "emergency services",
+            "food",
+            "water",
+            "transportation services",
+            "agricultural support"
+        ]
+    }
+}
