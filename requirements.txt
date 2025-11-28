@@ -1,0 +1,31 @@
+# Core ADK and AI
+google-adk
+google-genai
+
+# Web scraping and APIs
+requests
+tavily-python
+
+# Data processing
+pandas
+numpy
+
+# MCP servers
+fastmcp
+mcp
+python-dotenv
+# Environment and utilities
+python-dotenv
+pydantic
+
+# Async support
+anyio
+httpx
+
+# Optional: Jupyter notebook support
+jupyter
+ipykernel
+
+# Optional: Visualization (for future observability)
+matplotlib
+seaborn
