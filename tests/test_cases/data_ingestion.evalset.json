@@ -1,0 +1,17 @@
+{
+  "test_cases": [
+    {
+      "id": "test_vietnam_flooding",
+      "input": "Flooding-Vietnam-November-2025",
+      "expected_fields": ["incident_id", "messages", "summary"],
+      "min_messages": 5,
+      "expected_data_quality": "high"
+    },
+    {
+      "id": "test_earthquake_pakistan",
+      "input": "Earthquake-Pakistan-2025",
+      "expected_fields": ["incident_id", "messages"],
+      "min_messages": 3
+    }
+  ]
+}

@@ -160,6 +160,10 @@ agentforge/
 │   └── serpapi_maps.py              ✅
 ├── data/                            # Data files
 │   └── disaster_historical_knowledge.csv
+├── tests/                            # Tests
+│   └── evaluation_notebook.ipynb
+│   └── test_cases
+│      └── data_ingestion.evalset.json          
 ├── notebooks_kaggle/                # Course notebooks
 ├── disaster_copilot_demo.ipynb     # Main demo notebook
 ├── .env                            # API keys
