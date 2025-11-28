@@ -1,0 +1,21 @@
+.env
+notebooks_kaggle/
+data/*.csv
+mcp_servers/.env
+
+
+# Exclude all environment files
+*.env
+*.env.*
+.env
+
+# Exclude Python cache
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+.venv/
+venv/
+env/
