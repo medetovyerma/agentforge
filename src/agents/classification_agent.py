@@ -14,7 +14,12 @@ from agent_tools.classification_tools import (
 )
 
 def create_classification_agent():
-    """Main classification agent using Parallel Workflows for concurrent execution"""
+    """
+    Classification & Needs Agent.
+    
+    Does: Classifies disaster messages by severity and extracts needs using parallel sub-agents.
+    Outputs: Classified messages with severity, needs, and summary statistics.
+    """
     retry_config = types.HttpRetryOptions(
         attempts=5, exp_base=7, initial_delay=1,
         http_status_codes=[429, 500, 503, 504]
@@ -101,6 +106,13 @@ CRITICAL: Call NeedsExtractor for EACH message. Return valid JSON.""",
         name="ClassificationAggregator",
         instruction="""You aggregate classification results from parallel processing and compute statistics.
 
+CRITICAL OUTPUT REQUIREMENT:
+- Your FINAL response MUST be a single, complete JSON object
+- Do NOT return intermediate results or partial JSON
+- Do NOT return multiple JSON objects - only ONE final JSON
+- The JSON MUST be in the last text output you produce
+- Wrap the JSON in ```json code blocks for clarity
+
 INPUT: You receive outputs from parallel processing. The input may contain:
 - Two separate JSON objects (one from SeverityBatchProcessor, one from NeedsBatchProcessor)
 - Or a combined structure with both results
@@ -129,9 +141,14 @@ YOUR WORKFLOW:
 
 6. Call the `StatsCalculator` tool with all classified_messages to compute summary statistics
 
-7. Assemble final JSON output
+7. Assemble final JSON output:
+   - Format the complete JSON with all required fields
+   - Return ONLY this JSON (no additional text)
+   - Use ```json code block format
+   - This MUST be your final and only output
 
 OUTPUT FORMAT (strict JSON):
+```json
 {
   "incident_id": "...",  // MUST be preserved
   "classified_messages": [
@@ -151,12 +168,30 @@ OUTPUT FORMAT (strict JSON):
     "most_common_needs": [...]  // From StatsCalculator
   }
 }
+```
+
+OUTPUT DELIVERY REQUIREMENTS:
+- Return ONLY the final JSON output - no explanations before or after
+- Start your response with ```json
+- End your response with ```
+- Do NOT include any text outside the JSON code block
+- After calling StatsCalculator, immediately format and return the final JSON
+- Do NOT add any additional processing or explanations after generating the JSON
 
 CRITICAL REQUIREMENTS:
 - Match messages by message_index or original_text
 - Call StatsCalculator ONCE with all classified_messages
 - Always return valid JSON
-- incident_id MUST be preserved and included""",
+- incident_id MUST be preserved and included
+- ALWAYS return your final JSON output as the LAST thing you produce
+- Never return partial text or error messages as final output
+- Always ensure your last output is valid JSON
+
+IF YOU ENCOUNTER ERRORS:
+- Still return valid JSON with available data
+- Use empty arrays [] for missing data
+- Never return partial text or error messages as final output
+- Always ensure your last output is valid JSON""",
         tools=[AgentTool(agent=stats_agent)]
     )
     

@@ -19,28 +19,7 @@ from src.agents.planner_agent import create_planner_agent
 from src.agents.coordinator_agent import create_coordinator_agent
 from src.core.observability import get_observability_service
 from src.core.session_memory import get_session_service
-
-
-def extract_agent_json_output(run_result) -> Dict[str, Any]:
-    """Extract JSON from agent run result"""
-    import re
-    
-    if not run_result:
-        raise ValueError("Execution result is empty.")
-    
-    final_event = run_result[-1]
-    
-    try:
-        raw_text = final_event.content.parts[0].text
-    except AttributeError:
-        raise ValueError("Failed to extract text from the final agent event.")
-    
-    clean_json_string = re.sub(r"```json|```", "", raw_text, flags=re.IGNORECASE).strip()
-    
-    try:
-        return json.loads(clean_json_string)
-    except json.JSONDecodeError as e:
-        raise ValueError(f"Invalid JSON: {e}")
+from src.utils.agent_output import extract_agent_json_output
 
 
 def validate_data_ingestion_output(data: Dict) -> tuple[bool, list]:

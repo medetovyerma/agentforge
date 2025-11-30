@@ -21,6 +21,8 @@ Incident ID
 🚚 Logistics & Response Planner (Resource Allocation)
     ↓
 🗣 Coordinator & Explanation Agent (Final Report)
+    ↓
+🗺 Map Visualization Agent (Visual Map Generation)
 ```
 
 ---
@@ -29,7 +31,7 @@ Incident ID
 
 ##  Current Status
 
-### Implemented Agents (5/5) ✅
+### Implemented Agents (6/6) ✅
 
 #### 1. 🛰 **Data Ingestion Agent** ✅
 - **Input:** `incident_id` (format: "Type-Country-Year")
@@ -79,6 +81,20 @@ Incident ID
 - **Files:**
   - `src/agents/coordinator_agent.py`
 
+#### 6. 🗺 **Map Visualization Agent** ✅
+- **Input:** Output from Geo Agent (region_analysis with priority regions)
+- **Tools:** 
+  - `BuiltInCodeExecutor` (calls `draw_vietnam_map` utility)
+- **Output:** Map visualization JSON with highlighted priority regions
+- **Features:**
+  - Automatic region name normalization (removes spaces and diacritics)
+  - Multiple data source fallback (local files, GADM, GitHub)
+  - Visual map display with highlighted regions
+  - Error handling with fallback to Geo Agent data
+- **Files:**
+  - `src/agents/map_visualization_agent.py`
+  - `src/utils/vietnam_map.py`
+
 ---
 
 ## 🛠 Installation
@@ -122,8 +138,10 @@ from src.agents.classification_agent import create_classification_agent
 from src.agents.geo_agent import create_geo_agent
 from src.agents.planner_agent import create_planner_agent
 from src.agents.coordinator_agent import create_coordinator_agent
+from src.agents.map_visualization_agent import create_map_visualization_agent
 from src.core.observability import get_observability_service
 from src.core.session_memory import get_session_service
+from src.utils.agent_output import extract_agent_json_output
 import json
 
 # Initialize services
@@ -202,6 +220,47 @@ result5 = await runner5.run_debug(json.dumps(all_outputs), verbose=True)
 result5_json = extract_agent_json_output(result5)
 session_service.update_step(incident_id, "final_report", result5_json)
 
+# Step 6: Map Visualization
+print("🗺️ Starting Map Visualization Agent...")
+start_time = obs_service.start_trace("map_visualization", "MapVisualizationAgent")
+agent6 = create_map_visualization_agent()
+runner6 = InMemoryRunner(agent=agent6)
+result6 = await runner6.run_debug(json.dumps(result3_json), verbose=True)
+
+# Extract JSON with error handling and fallback
+try:
+    result6_json = extract_agent_json_output(result6, debug=True)
+except ValueError as e:
+    print(f"⚠️ Failed to extract JSON: {e}")
+    # Fallback: create JSON from Geo Agent output
+    from unidecode import unidecode
+    top_regions = result3_json.get("top_priority_regions", [])
+    regions_normalized = [unidecode(str(r)).replace(" ", "") for r in top_regions] if top_regions else []
+    result6_json = {
+        "incident_id": result3_json.get("incident_id", incident_id),
+        "map_status": "fallback",
+        "regions_highlighted": regions_normalized,
+        "regions_found": len(regions_normalized)
+    }
+
+obs_service.end_trace(start_time, "map_visualization", "MapVisualizationAgent",
+                     input_data=result3_json, output_data=result6_json)
+session_service.update_step(incident_id, "map_visualization", result6_json)
+print(f"✓ Map created highlighting {result6_json.get('regions_found', 0)} regions")
+
+# Display the map
+from src.utils.vietnam_map import draw_vietnam_map
+regions_to_highlight = result6_json.get("regions_highlighted", [])
+if not regions_to_highlight:
+    top_regions = result3_json.get("top_priority_regions", [])
+    if top_regions:
+        from unidecode import unidecode
+        regions_to_highlight = [unidecode(str(r)).replace(" ", "") for r in top_regions]
+
+if regions_to_highlight:
+    map_title = f"Priority Regions for {result6_json.get('incident_id', incident_id)}"
+    draw_vietnam_map(priority_regions=regions_to_highlight, title=map_title)
+
 # View results
 print("\n" + "="*80)
 print("FINAL EXECUTIVE SUMMARY")
@@ -226,12 +285,18 @@ agentforge/
 │   │   ├── geo_agent.py             ✅
 │   │   ├── planner_agent.py         ✅
 │   │   ├── coordinator_agent.py     ✅
+│   │   ├── map_visualization_agent.py ✅
 │   │   └── iterative_planner_agent.py ✅
 │   ├── agent_tools/                 # Agent tools
 │   │   ├── classification_tools.py  ✅
 │   │   ├── geo_tools.py             ✅
 │   │   ├── planner_tools.py         ✅
 │   │   └── data_tools.py            ✅
+│   ├── utils/                       # Utility functions
+│   │   ├── agent_output.py          ✅ (JSON extraction)
+│   │   └── vietnam_map.py           ✅ (Map visualization)
+│   ├── models/                       # Data models
+│   │   └── planner_output.py        ✅
 │   └── core/                        # Core services
 │       ├── session_memory.py        ✅
 │       └── observability.py        ✅
@@ -289,6 +354,26 @@ agentforge/
 - **Usage**: Long-term memory from CSV knowledge base
 - **Agent**: Data Ingestion Agent (parallel with Google Search)
 - **Purpose**: Contextualize current disasters with historical patterns
+
+#### 5. **Map Visualization Tool**
+- **Function**: `draw_vietnam_map(priority_regions, title)` (`src/utils/vietnam_map.py`)
+- **Usage**: Visual map generation with highlighted priority regions
+- **Agent**: Map Visualization Agent (via BuiltInCodeExecutor)
+- **Features**:
+  - Multiple data source fallback (local files, GADM URL, GitHub)
+  - Automatic region name normalization
+  - Error handling with graceful degradation
+  - Returns map status and region statistics
+- **Dependencies**: GeoPandas, Matplotlib, Unidecode
+
+#### 6. **JSON Extraction Utility**
+- **Function**: `extract_agent_json_output(run_result, debug=False)` (`src/utils/agent_output.py`)
+- **Usage**: Extract JSON from ADK agent execution results
+- **Features**:
+  - Multiple extraction strategies (text parsing, code execution output, function responses)
+  - Handles markdown code blocks
+  - Robust error handling with informative messages
+  - Debug mode for troubleshooting
 
 ---
 
@@ -478,6 +563,7 @@ python tests/integration_test.py
 
 - [x] Implement **Logistics & Response Planner Agent**
 - [x] Implement **Coordinator & Explanation Agent**
+- [x] Implement **Map Visualization Agent**
 - [x] Add observability (logging/tracing)
 - [x] Add memory/session management
 - [x] Create final integration test
@@ -486,6 +572,9 @@ python tests/integration_test.py
 - [x] Optimize infrastructure searches (reduce API calls by 50-70%)
 - [x] Improve error handling and timeout management
 - [x] Add comprehensive logging for debugging
+- [x] Add robust JSON extraction utility with multiple strategies
+- [x] Add map visualization with multiple data source fallback
+- [x] Improve error handling for agent output extraction
 
 ---
 
@@ -515,12 +604,15 @@ Project created for multi-agent systems competition with requirements:
 - **Real-time Data Collection**: Google Search integration for latest disaster information
 - **Intelligent Classification**: Multi-agent system for severity and needs assessment
 - **Infrastructure Mapping**: SerpAPI integration for real hospital/airport locations
+- **Visual Map Generation**: Automated map visualization with highlighted priority regions
 - **Automated Analysis**: Reduces manual analysis time from 2 hours to ~10 minutes
 - **Modular Architecture**: Easy to extend with additional agents or tools
 - **Robust Error Handling**: Automatic retry logic with exponential backoff for API calls
 - **Performance Optimized**: Reduced infrastructure searches from 5 to 1-2 per region
 - **Full Observability**: Comprehensive tracing, logging, and metrics collection
 - **Session Management**: Persistent incident history across pipeline runs
+- **Smart JSON Extraction**: Multiple strategies for extracting JSON from agent outputs
+- **Resilient Map Data**: Multiple fallback sources for geographic data (local, GADM, GitHub)
 
 ---
 
@@ -552,7 +644,19 @@ Project created for multi-agent systems competition with requirements:
 
 ## 🆕 Recent Updates & Improvements
 
-### Version 2.0 (Latest)
+### Version 2.1 (Latest)
+
+#### New Features
+- ✅ **Map Visualization Agent**: New agent for automated map generation
+  - Visual highlighting of priority regions on Vietnam map
+  - Automatic region name normalization (removes spaces and diacritics)
+  - Multiple data source fallback (local files, GADM, GitHub)
+  - Error handling with fallback to Geo Agent data
+- ✅ **JSON Extraction Utility**: Robust utility for extracting JSON from agent outputs
+  - Multiple extraction strategies (text parsing, code execution, function responses)
+  - Handles markdown code blocks and embedded JSON
+  - Debug mode for troubleshooting
+  - Informative error messages
 
 #### Reliability Improvements
 - ✅ **Retry Logic**: Added exponential backoff retry mechanism for all MCP API calls
@@ -562,6 +666,8 @@ Project created for multi-agent systems competition with requirements:
   - Network errors (ConnectionError, Timeout)
   - HTTP errors (429, 5xx)
   - API-level errors with fallback responses
+  - Agent output extraction errors with fallback logic
+  - Map data loading errors with multiple fallback sources
 
 #### Performance Optimizations
 - ✅ **Reduced API Calls**: Optimized infrastructure searches
@@ -576,11 +682,14 @@ Project created for multi-agent systems competition with requirements:
 - ✅ **Improved Observability**: Enhanced tracing with optional `action` parameter
 - ✅ **Better Path Resolution**: Automatic MCP script path detection
 - ✅ **Comprehensive Logging**: Added logging for debugging and monitoring
+- ✅ **Type Safety**: Added type checking for JSON extraction (handles string/dict conversion)
+- ✅ **Utility Functions**: Centralized common utilities (agent_output, vietnam_map)
 
 #### Documentation
-- ✅ **Updated Examples**: Full notebook examples with observability integration
+- ✅ **Updated Examples**: Full notebook examples with all 6 agents and observability integration
 - ✅ **Error Handling Guide**: Documented retry logic and error handling
 - ✅ **Performance Tips**: Added optimization guidelines
+- ✅ **Map Visualization Guide**: Documented map generation and data sources
 
 ---
 

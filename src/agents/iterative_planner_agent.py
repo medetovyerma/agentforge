@@ -14,7 +14,10 @@ from agent_tools.planner_tools import create_coverage_calculator_agent
 
 def create_iterative_planner_agent(coverage_threshold: float = 80.0, max_iterations: int = 3):
     """
-    Create iterative planner agent that refines plan until coverage threshold is met
+    Iterative Planner Agent.
+    
+    Does: Creates and iteratively refines response plan until coverage threshold is met.
+    Outputs: Response plan with iteration history, coverage improvements, and final coverage status.
     
     Args:
         coverage_threshold: Target coverage percentage (default: 80%)

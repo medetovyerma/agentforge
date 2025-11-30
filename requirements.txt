@@ -14,18 +14,18 @@ numpy
 fastmcp
 mcp
 python-dotenv
-# Environment and utilities
-python-dotenv
 pydantic
 
 # Async support
 anyio
 httpx
 
+# Geographic data and visualization
+geopandas
+matplotlib
+seaborn
+unidecode
+
 # Optional: Jupyter notebook support
 jupyter
 ipykernel
-
-# Optional: Visualization (for future observability)
-matplotlib
-seaborn

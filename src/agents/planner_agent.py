@@ -11,7 +11,12 @@ from agent_tools.planner_tools import create_coverage_calculator_agent
 from models.planner_output import PlannerAgentOutput
 
 def create_planner_agent():
-    """Logistics & Response Planner Agent"""
+    """
+    Logistics & Response Planner Agent.
+    
+    Does: Creates response plan by allocating resources to top-priority regions based on needs and infrastructure.
+    Outputs: Response plan with resource allocation, deployment hubs, timelines, and coverage estimates.
+    """
     retry_config = types.HttpRetryOptions(
         attempts=5, exp_base=7, initial_delay=1,
         http_status_codes=[429, 500, 503, 504]

@@ -14,7 +14,12 @@ from agent_tools.geo_tools import (
 )
 
 def create_geo_agent():
-    """Geo & Impact Agent using Parallel Workflows for concurrent execution"""
+    """
+    Geo & Impact Agent.
+    
+    Does: Aggregates disaster data by regions, calculates priority scores, and locates infrastructure.
+    Outputs: Regional analysis with priority scores, severity breakdown, needs, and nearby infrastructure.
+    """
     retry_config = types.HttpRetryOptions(
         attempts=5, exp_base=7, initial_delay=1,
         http_status_codes=[429, 500, 503, 504]
@@ -111,13 +116,14 @@ CRITICAL:
         name="InfrastructureProcessor",
         instruction="""You find critical infrastructure near affected regions.
 
-INPUT: You receive regional data from RegionAggregator with format:
+INPUT: You receive regional data from PriorityProcessor with format:
 {
   "incident_id": "...",
   "regions": [
     {
       "region_name": "...",
       "estimated_coords": [lat, lon],
+      "priority_score": X,  // ← Use this to identify top-3 regions
       "severity_counts": {...},
       "all_needs": [...],
       "estimated_affected": X
@@ -126,12 +132,18 @@ INPUT: You receive regional data from RegionAggregator with format:
 }
 
 YOUR TASK:
-1. Extract incident_id and regions data with coordinates
-2. For EACH region, call the `InfrastructureLocator` tool to find nearby infrastructure
-   - MANDATORY: Search for airports for EVERY region (minimum requirement)
-   - OPTIONAL: Search for hospitals only if region has "medical" need or is high priority
-   - SKIP: Additional infrastructure searches (disabled for performance)
-3. Return regions with infrastructure data (preserve region_name and coordinates)
+1. Extract incident_id and regions data with coordinates and priority_score
+2. **CRITICAL**: Identify TOP-3 regions by priority_score:
+   - Sort regions by priority_score (descending - highest first)
+   - Select top 3 regions with highest priority_score
+   - These are the ONLY regions that will have infrastructure searches
+3. Call the `InfrastructureLocator` tool with ALL regions data (it will process only top-3 internally)
+   - The InfrastructureLocator will automatically identify and process only top-3 regions by priority_score
+   - It will search for airports for top-3 regions
+   - It will search for hospitals only if medical need exists in top-3 regions
+4. Return regions with infrastructure data (preserve region_name and coordinates for ALL regions)
+   - Top-3 regions will have infrastructure data
+   - Other regions will have empty infrastructure array []
 
 OUTPUT FORMAT (strict JSON):
 {
@@ -143,7 +155,7 @@ OUTPUT FORMAT (strict JSON):
       "nearby_infrastructure": [
         {
           "name": "...",
-          "type": "airport/hospital/shelter/power_station/...",
+          "type": "airport/hospital",
           "address": "...",
           "coordinates": [lat, lon],
           "status": "open/closed/unknown",
@@ -157,10 +169,10 @@ OUTPUT FORMAT (strict JSON):
 }
 
 CRITICAL: 
-- Call InfrastructureLocator tool
-- Always search for airports for EVERY region (minimum 1 search per region)
-- Hospitals search is optional (only if medical need exists or high priority)
-- Preserve region_name and coordinates from input
+- Call InfrastructureLocator tool with all regions (it will optimize internally)
+- InfrastructureLocator processes ONLY top-3 regions to avoid timeouts
+- For regions beyond top-3, infrastructure will be empty array []
+- Preserve region_name and coordinates from input for ALL regions
 - Return valid JSON""",
         tools=[AgentTool(agent=infrastructure_locator)]
     )

@@ -34,6 +34,12 @@ For each unique region/location:
 
 Example: "Hanoi" → [21.02, 105.84], "Dak Lak" → [12.67, 108.04]
 
+CRITICAL: Return MAXIMUM 5 regions:
+- Prioritize regions with most CRITICAL messages
+- Prioritize regions with highest total message count
+- If more than 5 regions found, select top 5 by severity and message count
+- This optimization reduces processing time and API calls
+
 Return ONLY valid JSON:
 {
   "regions": [
@@ -46,7 +52,9 @@ Return ONLY valid JSON:
       "estimated_affected": X
     }
   ]
-}""",
+}
+
+Maximum 5 regions in the output array.""",
         tools=[]
     )
 
@@ -130,28 +138,36 @@ def create_infrastructure_locator_agent():
         name="InfrastructureLocator",
         instruction="""Find critical infrastructure near affected regions using search_google_maps tool.
 
-OPTIMIZED FOR PERFORMANCE: Minimize API calls to avoid timeouts.
+CRITICAL PERFORMANCE OPTIMIZATION: Process ONLY TOP-3 regions to avoid MCP timeouts.
 
-For EACH region with coordinates [lat, lon]:
-1. **MANDATORY SEARCH** (perform for ALL regions):
+STEP 1: Identify TOP-3 regions by priority:
+- If input contains priority_score, sort regions by priority_score (descending) and take top 3
+- If input contains severity_counts, prioritize regions with most CRITICAL messages
+- If no priority info, take first 3 regions from the list
+- Process ONLY these top 3 regions - skip all others
+
+STEP 2: For EACH of the TOP-3 regions with coordinates [lat, lon]:
+1. **MANDATORY SEARCH** (perform for ALL top-3 regions):
    - search_google_maps("airports", lat, lon, 12) - CRITICAL for deployment
    
-2. **OPTIONAL SEARCH** (only for TOP-3 regions by priority OR if medical need is critical):
-   - search_google_maps("hospitals", lat, lon, 13) - Only if region has "medical" in needs list OR region is in top-3 priority
+2. **OPTIONAL SEARCH** (only if medical need is critical):
+   - search_google_maps("hospitals", lat, lon, 13) - Only if region has "medical" in needs list
    
-3. **SKIP ADDITIONAL SEARCHES** (temporarily disabled for performance):
-   - Do NOT search for power stations, shelters, or ports to save time
+3. **SKIP ALL OTHER SEARCHES**:
+   - Do NOT search for power stations, shelters, or ports
+   - Do NOT process regions beyond top 3
 
-4. Extract from results:
+STEP 3: Extract from results:
    - name, type (airport/hospital)
    - address, coordinates [lat, lon]
    - status (open/closed/unknown), rating
    - phone, website (if available)
 
-5. Format results:
+STEP 4: Format results:
    - Group by region
    - Include found infrastructure (airports, and hospitals if searched)
    - If search returns no results, include empty array [] for that type
+   - For regions NOT in top-3, include them with empty infrastructure array []
 
 Return JSON with infrastructure for each region. Format:
 {
@@ -166,9 +182,11 @@ Return JSON with infrastructure for each region. Format:
   ]
 }
 
-CRITICAL: 
-- Always search for airports for EVERY region (minimum 1 search per region)
-- Only search for hospitals if region has "medical" need OR is in top-3 priority regions
-- This optimization reduces API calls by ~50% to avoid MCP timeouts""",
+CRITICAL REQUIREMENTS: 
+- Process ONLY top 3 regions (by priority_score or CRITICAL count)
+- Always search for airports for top-3 regions (minimum 1 search per top-3 region)
+- Only search for hospitals if region has "medical" need
+- For regions beyond top-3, include them with empty infrastructure array []
+- Maximum 3-6 API calls total (3 airports + up to 3 hospitals) to avoid MCP timeouts""",
         tools=[serpapi_toolset]
     )

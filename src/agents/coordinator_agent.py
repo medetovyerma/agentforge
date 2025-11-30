@@ -4,7 +4,12 @@ from google.genai import types
 from datetime import datetime
 
 def create_coordinator_agent():
-    """Coordinator & Explanation Agent - Final report generator"""
+    """
+    Coordinator & Explanation Agent.
+    
+    Does: Synthesizes outputs from all previous agents into a comprehensive executive report.
+    Outputs: Executive summary with incident summary, key findings, response plan summary, decision rationale, and recommendations.
+    """
     retry_config = types.HttpRetryOptions(
         attempts=5, exp_base=7, initial_delay=1,
         http_status_codes=[429, 500, 503, 504]
