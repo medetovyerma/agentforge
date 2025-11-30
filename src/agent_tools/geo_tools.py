@@ -5,6 +5,9 @@ from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 from google.genai import types
 from mcp import StdioServerParameters
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def create_region_aggregator_agent():
@@ -81,11 +84,43 @@ def create_infrastructure_locator_agent():
         http_status_codes=[429, 500, 503, 504]
     )
     
-    # Configure MCP server
+    # Get absolute path to MCP server script
+    # Handle multiple cases: running from project root, from src/, or from notebook
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root = os.path.dirname(os.path.dirname(current_dir))
+    
+    # Try multiple path options
+    possible_paths = [
+        os.path.join(project_root, "mcp_servers", "serpapi_maps.py"),
+        os.path.abspath("mcp_servers/serpapi_maps.py"),
+        os.path.join(os.getcwd(), "mcp_servers", "serpapi_maps.py"),
+    ]
+    
+    mcp_script_path = None
+    for path in possible_paths:
+        if os.path.exists(path):
+            mcp_script_path = os.path.abspath(path)
+            break
+    
+    if not mcp_script_path:
+        # Fallback: use relative path and hope it works
+        mcp_script_path = os.path.join(project_root, "mcp_servers", "serpapi_maps.py")
+        import warnings
+        warnings.warn(f"MCP script not found at expected locations. Using: {mcp_script_path}")
+    
+    # Log the path being used for debugging
+    logger.info(f"Using MCP script path: {mcp_script_path}")
+    logger.info(f"MCP script exists: {os.path.exists(mcp_script_path)}")
+    
+    # Configure MCP server with increased timeout to account for retry logic
+    # With optimized retry (3 retries, 10s timeout, shorter delays): 
+    # max time per request ≈ (10s * 4 attempts) + (0.5 + 1 + 2) delays ≈ 45 seconds
+    # For multiple regions (2 searches per region) + potential slow API responses:
+    # Setting to 180 seconds to provide sufficient buffer
     serpapi_mcp_params = StdioServerParameters(
         command="python",
-        args=[os.path.abspath("mcp_servers/serpapi_maps.py")],
-        request_timeout=20
+        args=[mcp_script_path],
+        request_timeout=180  # Increased to 180 seconds to account for retry logic, multiple requests, and slow API responses
     )
     
     serpapi_toolset = McpToolset(connection_params=serpapi_mcp_params)
@@ -95,18 +130,45 @@ def create_infrastructure_locator_agent():
         name="InfrastructureLocator",
         instruction="""Find critical infrastructure near affected regions using search_google_maps tool.
 
+OPTIMIZED FOR PERFORMANCE: Minimize API calls to avoid timeouts.
+
 For EACH region with coordinates [lat, lon]:
-1. Based on needs, decide what to search:
-   - "medical" need → search_google_maps("hospitals", lat, lon, 13)
-   - "evacuation" need → search_google_maps("airports", lat, lon, 12)
-   - "power" need → search_google_maps("power stations", lat, lon, 13)
-   - "shelter" need → search_google_maps("emergency shelters", lat, lon, 13)
+1. **MANDATORY SEARCH** (perform for ALL regions):
+   - search_google_maps("airports", lat, lon, 12) - CRITICAL for deployment
+   
+2. **OPTIONAL SEARCH** (only for TOP-3 regions by priority OR if medical need is critical):
+   - search_google_maps("hospitals", lat, lon, 13) - Only if region has "medical" in needs list OR region is in top-3 priority
+   
+3. **SKIP ADDITIONAL SEARCHES** (temporarily disabled for performance):
+   - Do NOT search for power stations, shelters, or ports to save time
 
-2. Extract from results:
-   - name, type, address
-   - coordinates, status, rating
-   - phone, website
+4. Extract from results:
+   - name, type (airport/hospital)
+   - address, coordinates [lat, lon]
+   - status (open/closed/unknown), rating
+   - phone, website (if available)
 
-Return JSON with infrastructure for each region.""",
+5. Format results:
+   - Group by region
+   - Include found infrastructure (airports, and hospitals if searched)
+   - If search returns no results, include empty array [] for that type
+
+Return JSON with infrastructure for each region. Format:
+{
+  "regions": [
+    {
+      "region_name": "...",
+      "infrastructure": [
+        {"name": "...", "type": "airport", ...},
+        {"name": "...", "type": "hospital", ...}  // Only if searched
+      ]
+    }
+  ]
+}
+
+CRITICAL: 
+- Always search for airports for EVERY region (minimum 1 search per region)
+- Only search for hospitals if region has "medical" need OR is in top-3 priority regions
+- This optimization reduces API calls by ~50% to avoid MCP timeouts""",
         tools=[serpapi_toolset]
     )

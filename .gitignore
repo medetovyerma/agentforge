@@ -19,3 +19,7 @@ __pycache__/
 .venv/
 venv/
 env/
+
+# Session data
+.session_data.json
+*.session_data.json

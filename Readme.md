@@ -29,7 +29,7 @@ Incident ID
 
 ##  Current Status
 
-### Implemented Agents (3/5)
+### Implemented Agents (5/5) ✅
 
 #### 1. 🛰 **Data Ingestion Agent** ✅
 - **Input:** `incident_id` (format: "Type-Country-Year")
@@ -63,19 +63,21 @@ Incident ID
 
 ---
 
-### Agents In Development (2/5)
-
-#### 4. 🚚 **Logistics & Response Planner** ⏳ TODO
-- **Task:** Create response plan with resource allocation
+#### 4. 🚚 **Logistics & Response Planner** ✅
 - **Input:** Output from Geo Agent
-- **Output:** Response plan (top-5 regions, resources, coverage)
-- **Files:** `src/agents/planner_agent.py` (to be created)
+- **Tools:**
+  - `CoverageCalculator` (Python code execution)
+- **Output:** Response plan (top-5 regions, resources, coverage, timeline)
+- **Files:**
+  - `src/agents/planner_agent.py`
+  - `src/agent_tools/planner_tools.py`
 
-#### 5. 🗣 **Coordinator & Explanation Agent** ⏳ TODO
-- **Task:** Generate final report and explain decisions
-- **Input:** Outputs from all 4 agents
-- **Output:** Executive summary + recommendations
-- **Files:** `src/agents/coordinator_agent.py` (to be created)
+#### 5. 🗣 **Coordinator & Explanation Agent** ✅
+- **Input:** Outputs from all 4 previous agents
+- **Tools:** None (synthesis agent)
+- **Output:** Executive summary with key findings, decision rationale, and recommendations
+- **Files:**
+  - `src/agents/coordinator_agent.py`
 
 ---
 
@@ -115,30 +117,48 @@ if os.getcwd() not in sys.path:
 from src.agents.data_ingestion_agent import create_data_ingestion_agent
 from src.agents.classification_agent import create_classification_agent
 from src.agents.geo_agent import create_geo_agent
+from src.agents.planner_agent import create_planner_agent
+from src.agents.coordinator_agent import create_coordinator_agent
+import json
 
 # Step 1: Data Ingestion
 agent1 = create_data_ingestion_agent()
 runner1 = InMemoryRunner(agent=agent1)
-result1 = await runner1.run_debug("Flooding-Vietnam-November-2025", verbose=True) # example of disaster request
+result1 = await runner1.run_debug("Flooding-Vietnam-November-2025", verbose=True)
+result1_json = extract_agent_json_output(result1)
 
 # Step 2: Classification
 agent2 = create_classification_agent()
 runner2 = InMemoryRunner(agent=agent2)
-result2 = await runner2.run_debug(result1.text, verbose=True)
+result2 = await runner2.run_debug(json.dumps(result1_json), verbose=True)
+result2_json = extract_agent_json_output(result2)
 
 # Step 3: Geo & Impact
 agent3 = create_geo_agent()
 runner3 = InMemoryRunner(agent=agent3)
-result3 = await runner3.run_debug(result2.text, verbose=True)
+result3 = await runner3.run_debug(json.dumps(result2_json), verbose=True)
+result3_json = extract_agent_json_output(result3)
 
-print(result3.text)
+# Step 4: Logistics & Response Planner
+agent4 = create_planner_agent()
+runner4 = InMemoryRunner(agent=agent4)
+result4 = await runner4.run_debug(json.dumps(result3_json), verbose=True)
+result4_json = extract_agent_json_output(result4)
 
+# Step 5: Coordinator & Explanation (Final Report)
+agent5 = create_coordinator_agent()
+runner5 = InMemoryRunner(agent=agent5)
+# Combine all previous outputs
+all_outputs = {
+    "data_ingestion": result1_json,
+    "classification": result2_json,
+    "geo_analysis": result3_json,
+    "response_plan": result4_json
+}
+result5 = await runner5.run_debug(json.dumps(all_outputs), verbose=True)
+result5_json = extract_agent_json_output(result5)
 
-
-
-#Step 4. TODO
-
-#Step 5.  TODO
+print(result5.text)  # Final executive summary
 ```
 
 ---
@@ -151,18 +171,25 @@ agentforge/
 │   │   ├── data_ingestion_agent.py  ✅
 │   │   ├── classification_agent.py  ✅
 │   │   ├── geo_agent.py             ✅
-│   │   ├── planner_agent.py         ⏳ TODO
-│   │   └── coordinator_agent.py     ⏳ TODO
-│   └── agent_tools/                 # Agent tools
-│       ├── classification_tools.py  ✅
-│       └── geo_tools.py             ✅
+│   │   ├── planner_agent.py         ✅
+│   │   ├── coordinator_agent.py     ✅
+│   │   └── iterative_planner_agent.py ✅
+│   ├── agent_tools/                 # Agent tools
+│   │   ├── classification_tools.py  ✅
+│   │   ├── geo_tools.py             ✅
+│   │   ├── planner_tools.py         ✅
+│   │   └── data_tools.py            ✅
+│   └── core/                        # Core services
+│       ├── session_memory.py        ✅
+│       └── observability.py        ✅
 ├── mcp_servers/                     # MCP servers
 │   └── serpapi_maps.py              ✅
 ├── data/                            # Data files
 │   └── disaster_historical_knowledge.csv
 ├── tests/                            # Tests
-│   └── evaluation_notebook.ipynb
-│   └── test_cases
+│   ├── integration_test.py          ✅
+│   ├── evaluation_notebook.ipynb
+│   └── test_cases/
 │      └── data_ingestion.evalset.json          
 ├── notebooks_kaggle/                # Course notebooks
 ├── disaster_copilot_demo.ipynb     # Main demo notebook
@@ -173,14 +200,182 @@ agentforge/
 
 ---
 
+## 🛠 Tools & Capabilities
+
+### Implemented Tools
+
+#### 1. **Google Search Tool** (Built-in ADK)
+- **Type**: Native ADK tool
+- **Usage**: Real-time web search for current disaster information
+- **Agent**: Data Ingestion Agent
+- **Purpose**: Fetch latest news, reports, and updates about disasters
+
+#### 2. **MCP Tools** (Model Context Protocol)
+- **SerpAPI Maps Server** (`mcp_servers/serpapi_maps.py`)
+  - **Tool**: `search_google_maps(query, latitude, longitude, zoom)`
+  - **Usage**: Find real infrastructure (hospitals, airports, shelters) near disaster regions
+  - **Agent**: Geo Agent (via InfrastructureLocator sub-agent)
+  - **Purpose**: Real-world infrastructure mapping for deployment planning
+
+#### 3. **Code Execution Tools**
+- **BuiltInCodeExecutor** (Google ADK)
+  - **Usage**: Python code execution for calculations
+  - **Agents**: 
+    - Classification Agent (StatsCalculator)
+    - Geo Agent (PriorityCalculator)
+    - Planner Agent (CoverageCalculator)
+  - **Purpose**: Accurate statistical calculations, priority scoring, coverage metrics
+
+#### 4. **Historical Data Tool**
+- **Tool**: `load_historical_data(incident_type, country, year)`
+- **Usage**: Long-term memory from CSV knowledge base
+- **Agent**: Data Ingestion Agent (parallel with Google Search)
+- **Purpose**: Contextualize current disasters with historical patterns
+
+---
+
+## 🔄 Key Concepts
+
+### 1. **Parallel Execution**
+The system demonstrates parallel tool execution in the Data Ingestion Agent:
+
+```python
+# Data Ingestion Agent uses BOTH tools in parallel:
+tools=[
+    google_search,                    # Current data
+    AgentTool(agent=historical_agent) # Historical context
+]
+```
+
+**Benefits**:
+- Faster data collection
+- Richer context (current + historical)
+- Better validation of current severity against historical patterns
+
+### 2. **Loop Agent (Iterative Planning)**
+The system includes an `IterativePlannerAgent` that refines plans until coverage threshold is met:
+
+```python
+from src.agents.iterative_planner_agent import create_iterative_planner_agent
+
+agent = create_iterative_planner_agent(
+    coverage_threshold=80.0,  # Target coverage %
+    max_iterations=3          # Max refinement cycles
+)
+```
+
+**Workflow**:
+1. Initial plan generation
+2. Check coverage against threshold
+3. If below threshold: reallocate resources, refine plan
+4. Repeat until threshold met or max iterations reached
+
+**Output includes**:
+- `iteration_count`: Number of refinement cycles
+- `iteration_history`: Coverage improvements over iterations
+- `coverage_achieved`: Boolean indicating success
+
+---
+
+## 📊 Observability
+
+### Trace Table
+Tracks every agent execution with:
+- **Step**: Pipeline stage (data_ingestion, classification, etc.)
+- **Agent**: Agent name
+- **Duration**: Execution time in milliseconds
+- **Input/Output Size**: Data volume metrics
+
+### Metrics
+Automatically extracted metrics:
+- **Severity Distribution**: Percentage of CRITICAL/HIGH/MEDIUM/LOW messages
+- **Coverage Metrics**: Average coverage %, resource utilization
+- **Timing Metrics**: Per-step and total execution times
+
+### Logging
+Structured event logging:
+- Agent actions
+- Data volumes
+- Key statistics
+
+**Usage in Notebook**:
+```python
+from src.core.observability import get_observability_service
+
+obs_service = get_observability_service()
+trace_df = obs_service.get_trace_table()
+metrics = obs_service.get_metrics_summary()
+```
+
+---
+
+## 💾 Memory & Sessions
+
+### Session Memory Service
+Manages incident-level memory across the pipeline:
+
+```python
+from src.core.session_memory import get_session_service
+
+session_service = get_session_service(storage_path=".session_data.json")
+session_id = session_service.create_session(incident_id)
+
+# Save step results
+session_service.update_step(incident_id, "data_ingestion", result_json)
+
+# Retrieve full history
+history = session_service.get_incident_history(incident_id)
+```
+
+### Memory Types
+
+1. **Incident-Level Memory**: Complete history of each incident
+   - Data ingestion results
+   - Classification results
+   - Geo analysis
+   - Response plan
+   - Final report
+
+2. **Long-Term Knowledge**: Historical disaster data
+   - CSV-based knowledge base (`data/disaster_historical_knowledge.csv`)
+   - Used for context and pattern recognition
+
+3. **Session Memory**: In-memory storage with optional persistence
+   - JSON file persistence
+   - Cross-run incident tracking
+
+---
+
+## 🧪 Integration Tests
+
+### Running Tests
+```bash
+python tests/integration_test.py
+```
+
+### Test Coverage
+- **JSON Structure Validation**: Validates output format for each agent
+- **Pipeline Execution**: Full 5-agent pipeline test
+- **Metrics Collection**: Observability metrics during test run
+- **Health Checks**: Validates required fields and data types
+
+### Test Output
+- Success/failure status
+- Validation errors (if any)
+- Execution timings
+- Metrics summary
+- Trace table
+
+---
+
 ## 🎯 TODO List
 
-- [ ] Implement **Logistics & Response Planner Agent**
-- [ ] Implement **Coordinator & Explanation Agent**
-- [ ] Add observability (logging/tracing)
-- [ ] Add memory/session management
-- [ ] Create final integration test
-- [ ] Document each agent separately
+- [x] Implement **Logistics & Response Planner Agent**
+- [x] Implement **Coordinator & Explanation Agent**
+- [x] Add observability (logging/tracing)
+- [x] Add memory/session management
+- [x] Create final integration test
+- [x] Document tools and key concepts
 
 ---
 
@@ -197,11 +392,11 @@ agentforge/
 ## 🏆 Competition Requirements
 
 Project created for multi-agent systems competition with requirements:
-- ✅ Minimum 3 agents (implemented 3/5)
-- ✅ Custom tools (classification_tools, geo_tools)
-- ✅ Observability (partial - verbose logging)
-- ⏳ Memory & Sessions (TODO)
-- ⏳ Evaluation metrics (TODO)
+- ✅ Minimum 3 agents (implemented 5/5)
+- ✅ Custom tools (classification_tools, geo_tools, planner_tools)
+- ✅ Observability (logging/tracing/metrics)
+- ✅ Memory & Sessions (InMemorySessionService)
+- ✅ Evaluation metrics (integration tests with validation)
 
 ---
 

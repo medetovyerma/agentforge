@@ -17,8 +17,6 @@ def create_data_ingestion_agent():
         name="DataIngestionAgent",
         instruction="""You are the Data Ingestion Specialist for disaster response.
 
-INPUT: incident_id (format: "Type-Country-Year", e.g., "Earthquake-Pakistan-2025")
-
 YOUR TASK:
 1. Parse incident_id → extract type, country, year
 2. Use google_search to find current disaster information
