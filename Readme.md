@@ -2,11 +2,14 @@
 
 **Goal:** Reduce disaster analysis time from **2 hours to 10 minutes** using a multi-agent system built with Google ADK.
 
+> 💚 **Why Speed Matters: Saving Lives**  
+> In disaster response, **time is lives**. By cutting analysis time from 2 hours to 10 minutes, we enable emergency responders to reach affected areas **110 minutes faster**, potentially saving hundreds of lives in critical situations. Every minute saved is a life potentially saved.
+
 ---
 
 ## 📋 Project Overview
 
-A multi-agent system for automated disaster analysis and response plan generation. The system uses sequential agent architecture where each agent solves a specialized task.
+A multi-agent system for automated disaster analysis and response plan generation. The system uses sequential agent architecture where each agent solves a specialized task. **Built with the mission to save lives through faster, more accurate disaster response planning.**
 
 ### Architecture
 ```
@@ -391,9 +394,9 @@ tools=[
 ```
 
 **Benefits**:
-- Faster data collection
-- Richer context (current + historical)
-- Better validation of current severity against historical patterns
+- Faster data collection → **faster response → lives saved**
+- Richer context (current + historical) → **better decision-making**
+- Better validation of current severity against historical patterns → **accurate prioritization saves critical time**
 
 ### 2. **Loop Agent (Iterative Planning)**
 The system includes an `IterativePlannerAgent` that refines plans until coverage threshold is met:
@@ -422,6 +425,9 @@ agent = create_iterative_planner_agent(
 
 ## 🔧 Reliability & Performance
 
+> 💚 **Reliability = Lives Saved**  
+> Every optimization, every retry mechanism, every error handler is designed to ensure the system works when lives depend on it. System continues operating even when components fail—critical for emergency situations.
+
 ### Error Handling & Retry Logic
 
 The system includes robust error handling with automatic retry mechanisms:
@@ -444,8 +450,11 @@ The system includes robust error handling with automatic retry mechanisms:
   - Mandatory: Airports (for all regions)
   - Optional: Hospitals (only if medical need exists or high priority)
   - Disabled: Power stations, shelters, ports (temporarily for performance)
+  - **Impact**: Faster execution = faster response = lives saved
 - **API Call Reduction**: ~50-70% fewer calls, 2-3x faster execution
+  - **Impact**: Every second saved enables faster deployment of life-saving resources
 - **Smart Path Resolution**: Automatic detection of MCP script path from multiple locations
+  - **Impact**: Ensures system works reliably even in different deployment environments
 
 ---
 
@@ -601,18 +610,20 @@ Project created for multi-agent systems competition with requirements:
 
 ## 🌟 Key Features
 
-- **Real-time Data Collection**: Google Search integration for latest disaster information
-- **Intelligent Classification**: Multi-agent system for severity and needs assessment
-- **Infrastructure Mapping**: SerpAPI integration for real hospital/airport locations
-- **Visual Map Generation**: Automated map visualization with highlighted priority regions
-- **Automated Analysis**: Reduces manual analysis time from 2 hours to ~10 minutes
-- **Modular Architecture**: Easy to extend with additional agents or tools
-- **Robust Error Handling**: Automatic retry logic with exponential backoff for API calls
-- **Performance Optimized**: Reduced infrastructure searches from 5 to 1-2 per region
-- **Full Observability**: Comprehensive tracing, logging, and metrics collection
+> 💚 **Every feature is designed with one goal: to save lives faster.**
+
+- **Real-time Data Collection**: Google Search integration for latest disaster information. *Faster data = faster response = lives saved.*
+- **Intelligent Classification**: Multi-agent system for severity and needs assessment. *Accurate prioritization ensures critical areas get help first.*
+- **Infrastructure Mapping**: SerpAPI integration for real hospital/airport locations. *Direct access to medical facilities saves critical time.*
+- **Visual Map Generation**: Automated map visualization with highlighted priority regions. *Visual clarity enables faster decision-making.*
+- **Automated Analysis**: Reduces manual analysis time from 2 hours to ~10 minutes. **110 minutes faster = potentially hundreds of lives saved.**
+- **Modular Architecture**: Easy to extend with additional agents or tools. *Scalable to handle larger disasters and save more lives.*
+- **Robust Error Handling**: Automatic retry logic with exponential backoff for API calls. *Ensures system works when lives depend on it.*
+- **Performance Optimized**: Reduced infrastructure searches from 5 to 1-2 per region. *Faster execution = faster response = lives saved.*
+- **Full Observability**: Comprehensive tracing, logging, and metrics collection. *Monitor performance to ensure every second counts.*
 - **Session Management**: Persistent incident history across pipeline runs
 - **Smart JSON Extraction**: Multiple strategies for extracting JSON from agent outputs
-- **Resilient Map Data**: Multiple fallback sources for geographic data (local, GADM, GitHub)
+- **Resilient Map Data**: Multiple fallback sources for geographic data (local, GADM, GitHub). *Reliability = lives saved.*
 
 ---
 
@@ -700,3 +711,13 @@ Aziz - [GitHub]()
 
 Yerma - [mail](medetovyerma@gmail.com)
 Yerma - [GitHub](https://github.com/medetovyerma)
+
+---
+
+## 💚 Mission Statement
+
+**Every minute saved is a life potentially saved.**
+
+This system is built with the mission to save lives through faster, more accurate disaster response planning. By reducing analysis time from 2 hours to 10 minutes, we enable emergency responders to reach affected areas 110 minutes faster, potentially saving hundreds of lives in critical situations.
+
+**Speed matters when lives are at stake.**
