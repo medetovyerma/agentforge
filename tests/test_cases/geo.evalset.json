@@ -1,0 +1,29 @@
+{
+  "test_cases": [
+    {
+      "id": "test_geo_basic_regions",
+      "input": {
+        "incident_id": "Flooding-Vietnam-November-2025",
+        "classified_messages": [
+          {
+            "original_text": "Severe flooding in Hanoi, 50 people trapped",
+            "source": "Reuters",
+            "severity": "CRITICAL",
+            "needs": ["rescue", "medical"],
+            "is_critical": true
+          },
+          {
+            "original_text": "Water levels rising in Ho Chi Minh City",
+            "source": "VNExpress",
+            "severity": "HIGH",
+            "needs": ["water", "food"],
+            "is_critical": false
+          }
+        ]
+      },
+      "expected_fields": ["incident_id", "region_analysis", "top_priority_regions", "total_regions_affected"],
+      "min_regions": 1,
+      "expected_region_fields": ["region_name", "coordinates", "priority_score", "severity_breakdown", "needs"]
+    }
+  ]
+}

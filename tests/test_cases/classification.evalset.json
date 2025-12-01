@@ -1,0 +1,28 @@
+{
+  "test_cases": [
+    {
+      "id": "test_classification_basic",
+      "input": {
+        "incident_id": "Flooding-Vietnam-November-2025",
+        "messages": [
+          {
+            "text": "Severe flooding in Hanoi, 50 people trapped, urgent need for rescue teams",
+            "source": "Reuters"
+          },
+          {
+            "text": "Water levels rising in Ho Chi Minh City, hospitals overwhelmed",
+            "source": "VNExpress"
+          },
+          {
+            "text": "Minor flooding reported in Da Nang, situation under control",
+            "source": "Local News"
+          }
+        ]
+      },
+      "expected_fields": ["incident_id", "classified_messages", "summary_stats"],
+      "min_classified_messages": 3,
+      "expected_severity_levels": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+      "check_severity_distribution": true
+    }
+  ]
+}
