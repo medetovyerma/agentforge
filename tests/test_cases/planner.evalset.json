@@ -1,0 +1,41 @@
+{
+  "test_cases": [
+    {
+      "id": "test_planner_resource_allocation",
+      "input": {
+        "incident_id": "Flooding-Vietnam-November-2025",
+        "region_analysis": [
+          {
+            "region_name": "Hanoi",
+            "coordinates": [21.0285, 105.8542],
+            "priority_score": 0.95,
+            "severity_breakdown": {"CRITICAL": 5, "HIGH": 3, "MEDIUM": 2},
+            "needs": ["rescue", "medical", "water"],
+            "estimated_affected": 50000,
+            "nearby_infrastructure": [
+              {
+                "name": "Noi Bai International Airport",
+                "type": "airport",
+                "status": "open"
+              }
+            ]
+          },
+          {
+            "region_name": "Ho Chi Minh City",
+            "coordinates": [10.8231, 106.6297],
+            "priority_score": 0.75,
+            "severity_breakdown": {"HIGH": 4, "MEDIUM": 3},
+            "needs": ["water", "food"],
+            "estimated_affected": 30000,
+            "nearby_infrastructure": []
+          }
+        ],
+        "top_priority_regions": ["Hanoi", "Ho Chi Minh City"],
+        "total_regions_affected": 2
+      },
+      "expected_fields": ["incident_id", "response_plan", "total_regions_in_plan", "resource_utilization"],
+      "min_plan_items": 2,
+      "expected_resource_types": ["medical_teams", "rescue_teams", "supply_drops", "transport"]
+    }
+  ]
+}
